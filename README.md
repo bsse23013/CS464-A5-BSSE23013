@@ -1,44 +1,71 @@
-# CS464 Assignment 04 · Muhammad Sarmad Ahmad · BSSE23013
+# CS464 Assignment 05 · Muhammad Sarmad Ahmad · BSSE23013
 
-**Video (90–180 s):** https://drive.google.com/file/d/1IFLzIh4hg2aTPcACta-XkU_-5SaV0zwV/view?usp=sharing
+**Video (90–180 s):** https://drive.google.com/file/d/1mUetyElhSwFiE79VUIZ_iuWnrYeWxkjT/view?usp=sharing
 
 <p>
-<img src="Docs/hud-16x9.png" width="320" alt="The HUD at 16:9">
-<img src="Docs/hud-4x3.png" width="240" alt="The HUD at 4:3">
-<img src="Docs/hud-gray.png" width="320" alt="The HUD in grayscale">
+<img src="Docs/level-1.png" width="320" alt="Level 1 in its own light">
+<img src="Docs/level-4.png" width="320" alt="Level 4 in its own light">
+<img src="Docs/build-framestats.png" width="240" alt="FrameStats on the HUD of a build">
 </p>
 
-Started from my Assignment 03 project (five levels), with MainMenu at index 0, Level01–Level05 at 1 to 5 and Credits at 6.
 
-## Settings
+## The lights
 
-| Part | Setting | Value | Why |
+| Level | Mood | Sun · intensity | Ambient | Fog · density | Lamps · range | Lamp mode | Why |
+|---|---|---|---|---|---|---|---|
+| Menu (0) | a room with the lights on | #FFFFFF · 0.60 | #4A5568 | none | — | — | White sun so UI colours are not tinted; 0.60 and a grey-blue ambient are flat and bright; no fog because there is no distance to show. |
+| 1 | morning | #FFE9C8 · 1.10 | #6E86A8 | #9AA9BE · 0.000 | 1 · 6 m | baked | Warm, low sun at the top of the range for the easiest level; blue ambient is sky in the shadows; no fog so the whole route is readable; one warm lamp marks the goal and never moves, so it is baked. |
+| 2 | afternoon | #FFC178 · 0.95 | #5A6B8C | #C0B49E · 0.004 | 2 · 5, 4 m | mixed | Oranger and slightly weaker sun says later in the day; cooler ambient keeps shadows apart from it; thin dusty fog adds depth; 5 m covers the goal and 4 m the checkpoint; Mixed lights the moving player in real time and bakes the bounce. |
+| 3 | night fire | #4A5A78 · 0.28 | #232C44 | #0E131C · 0.010 | 1 · 9 m | realtime | Dim blue sun is moonlight at the bottom of the range; dark ambient and near-black fog make the fire the landmark; 9 m reaches the goal platform; it flickers, which a baked light cannot. |
+| 4 | ice cavern | #BFE6FF · 0.55 | #3E5C78 | #16324A · 0.020 | 1 · 7 m | baked | Pale cyan, high sun at half strength feels cold and enclosed; blue ambient and denser deep-blue fog close the cave in; 7 m is a steady ice glow at the goal, so baking it is free at run time. |
+| 5 | the storm | #C8CFDC · 0.50 | #55606E | #3A4048 · 0.030 | 1 · 12 m | realtime | Colourless sun, grey ambient and the thickest fog of the game for the last level; 12 m high above the goal reaches through the fog; it flickers, so it is realtime, without shadows to keep the cost down. |
+
+The sun is Realtime in every scene, with soft shadows in the levels. At most two realtime lights cast shadows (Level 3: sun and fire). Levels 1, 2 and 4 are baked (Baked Indirect) and have a light probe group along the path.
+
+## The door
+
+| | Value | Why |
+|---|---|---|
+| Clips · swing | Door_Open, Door_Close (the same keys reversed) · 0.6 s · 92° | 92° clears the doorway; 0.6 s is quick enough not to stop the player; reversing keeps both directions matched. |
+| The curve | an ease with a small overshoot: 68.7° at 0.15 s, 94.3° at 0.30 s, peak 96.9° at 0.38 s, ends at 92° | Fast start and a slight swing past make it feel like it has weight. |
+| Close delay · range | 1.5 s · 3 m | 3 m is close enough to be clearly "at the door"; 1.5 s stops it slamming if I step back for a moment. |
+| Blend · exit time | 0.08 s · at a clip's end only | A short blend hides the jump between states; Opening and Closing finish by exit time, everything else reacts to the Open bool at once. |
+| Animation Events | Door_Open 0.02 s "door-open" · Door_Close 0.58 s "door-shut" | The latch is heard as the door starts, the thud (louder, with dust) as it lands. The clip owns the timing. |
+
+## The pickup
+
+| Spin · bob | Phase across a row | Pooled | Why |
 |---|---|---|---|
-| A | Harmony · base hue | triadic · 172° (teal) | Teal for the UI, a pink for the score and a yellow for pickups sit a third of the wheel apart. |
-| A | Dark · mid · light | #162926 · #50C7B7 · #E9F7F5 | The panel is dark, the button is the mid value and the light value is the highlighted button and the text. |
-| A | Accents | #F5B2FF · #FADF32 | Score text is the pink, pickups (coins) are the yellow. Hazards and the guard are a purple (#CB63D6, #8A4FB0). |
-| A | Score text on its panel | 9.2 : 1 | Measured with the WCAG formula, pink #F5B2FF on the panel #162926. Needs 4.5. |
-| A | Button label on the button | 7.4 : 1 | Dark #162926 on #50C7B7. White on the same button would be much lower, so the label is dark. |
-| B | Music · SFX groups, as mixed | −8 dB · −3 dB | The music loop is always on, so it sits under the effects, which have to cut through it. |
-| B | Slider at 1 · 0.5 · 0.0001 | 0 dB · −6 dB · −80 dB | Log10(v) × 20, from a minimum of 0.0001 so the Log10 never gets 0. |
-| C | Guard hum, in Level03–Level05 | Logarithmic · Min 2 m · Max 18 m | The guard is about 1 m wide, so full volume only right beside it. It chases from 6 m, so I should hear it before it sees me, and it is gone by 18 m. |
-| C | Goal chime, in all five levels | Linear · Min 3 m · Max 30 m | It is a landmark, so it must be audible from across a level and then fade evenly to silence at 30 m, so I can walk towards it by ear. |
-| C | AudioListener | on an empty Listener object that follows the player (ListenerOnPlayer), removed from the camera | The camera follows about 10 m behind and above, so a listener on it would hear the guard from where I am not standing. |
-| D | unlocked | int · default 1 | Only level 1 is open on a fresh install. |
-| D | best1 … best5 | float · HasKey first | A level with no time yet shows no best time. 0 would look like a record. |
-| D | MusicVolume | float · default 1 | The slider starts at full volume the first time. |
+| 90° a second · 0.12 m at 1.5 bobs a second | bobPhase 0, 1.1, 2.2 … (radians) | pooled, 12 prewarmed | Slow spin and small bob catch the eye without moving the trigger; different phases make a row ripple instead of moving as one block; the coin row over each goal spawns every 0.5 s and lives 5 s (about 10 at once), so 12 is enough. |
+
+## The frame, in a development build
+
+Level 1, 600 frames, 1280×720, vSync off, Intel i7-10875H / Quadro T2000. Raw numbers are in `Docs/measure-*.txt`.
+
+The fix: the 140 scenery props (3 materials) marked Batching Static, the coin row pooled, and the IMGUI layout pass switched off in FrameStats. The GPU Resident Drawer is off in both builds.
+
+| Reading | Before | After | Cause |
+|---|---|---|---|
+| Average frame | 3.15 ms | 3.07 ms | Fewer batches for the CPU to submit; the gain is small because this machine was already far under budget. |
+| Worst frame | 7.11 ms | 7.09 ms | No spawn and no garbage collection on that frame, so the fix did not target it and it did not really change. |
+| Batches (average) | 641 | 275 | Static batching merges props that never move and share materials. |
+| GC Allocated In Frame | 878 B (998 B on a spawn frame) | 340 B (340 B on a spawn frame) | The pool removed the 120 B per spawn; no layout pass removed 538 B per frame. With FrameStats switched off the median is 0 B. |
+
+![FrameStats before the fix](Docs/build-framestats-before.png)
 
 ## Answers
 
-1. **What `Time.timeScale = 0` stops in my game, and what it doesn't:** It stops everything driven by Time.deltaTime or physics: the guards, crushers, the lag bar's countdown (it uses scaled time) and the player's movement. It does not stop Update itself, so PlayerController checks PauseMenu.IsPaused first. It also doesn't stop sound, so the pause menu sets AudioListener.pause = true, and the UI sounds ignore that.
+1. **Which mode my sun and one lamp use, and what that costs me:** My sun is Realtime, so its shadows are redrawn every frame, which adds batches, but they follow the player and the door. Level 1's goal lamp is Baked: it costs almost nothing per frame, but I pay in bake time and about 1 MB of lighting files, it cannot flicker or move, and the player only receives it through light probes.
 
-2. **What survives a LoadScene in my game, and how:** The SfxPlayer and the music player survive because they sit on objects with DontDestroyOnLoad, and PersistentMusic destroys any second copy. Saved data survives in PlayerPrefs through SaveData. Statics also survive (IsPaused, Time.timeScale, AudioListener.pause), so Resume() is called before every load. The HUD, the loader and the player are made again each time.
+2. **What my Animator Controller's parameter does, and why the swing is not in the script:** The one bool, Open, moves the door from Closed through Opening to Open, and back through Closing. The script only decides when, by calling SetOpen. The angle, overshoot, length and sound moments live in the clips and the controller, so I can retune the swing in the Animation window without touching or recompiling code.
 
-3. **Why every PlayerPrefs read in my game has a default:** On the first run, or after Clear All PlayerPrefs, the keys don't exist. A read with no default gives 0, which is wrong here: level 0 isn't a level, a best time of 0 would beat every run, and a MusicVolume of 0 would mean silence. So unlocked defaults to 1, best times check HasKey first, and the volume defaults to 1.
+3. **What allocated in my Update, and what the fix was:** CoinStream called Instantiate and Destroy for a coin every half second, adding 120 B on each spawn frame. I replaced it with a prewarmed pool and a preallocated queue. The bigger steady cost was in OnGUI, not Update: FrameStats' layout pass, 538 B a frame, removed with useGUILayout = false. What remains is drawing the overlay itself.
 
-4. **An exception a forgotten unsubscribe would throw, and why mine can't:** If HealthBarListener only did += and the scene reloaded, the old Health would still point at a destroyed listener. The next Damaged call would throw a MissingReferenceException (or call a bar that no longer exists). Mine subscribe in OnEnable and unsubscribe in OnDisable, which runs when the scene unloads, so nothing is left behind.
+4. **My worst frame before the fix: what it was, what caused it, what it became:** It was 7.11 ms, frame 404 of 600, more than twice the average. It had no coin spawn, no garbage collection and a normal batch count, so my counters do not show a script cause; similar 7 ms frames appear in both builds. After the fix the worst was 7.09 ms, which I treat as unchanged.
+
+5. **What I cut, and why (Part D):** I left out a camera fly-over during the level intro. The brief wants the player able to move while the sun rises and the door opens, and a fly-over would either take control away or fight my CameraFollow script. The sunrise and the opening door already introduce the level.
 
 ## Credits
 
-- Sound effects (coin, hit, button, win, lose, power-up), the guard hum, the goal chime and the music loop · made by using ai with a small Python script (sine, square, saw and noise waves) · no link · no third-party audio
+- Sound effects (coin, hit, button, win, lose, power-up, door), the guard hum, the goal chime and the music loop · made by using AI with a small Python script (sine, square, saw and noise waves) · no link · no third-party audio
 - Level art · Synty POLYGON Generic and Prototype packs · Synty Studios · Unity Asset Store · Asset Store licence

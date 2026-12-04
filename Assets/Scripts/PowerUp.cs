@@ -24,7 +24,7 @@ public class PowerUp : MonoBehaviour
         // the timer lives on the player, so it keeps running after this pickup is hidden
         other.GetComponent<PlayerController>().BoostSpeed(multiplier, duration);
         SfxPlayer.Instance.Play(pickup);
-        if (burst != null) Instantiate(burst, transform.position, Quaternion.identity);
+        if (burst != null) BurstPool.Instance.Play(burst, transform.position);
         StartCoroutine(Hide());
     }
 

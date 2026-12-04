@@ -1,0 +1,1 @@
+FrameStats off, 300 frames: median GC bytes 0, min 0, max 0

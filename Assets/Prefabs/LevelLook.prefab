@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6825935437472346247
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3906713019126169305}
+  - component: {fileID: 6492130976640365429}
+  - component: {fileID: 8374746696910042519}
+  m_Layer: 0
+  m_Name: LevelLook
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3906713019126169305
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6825935437472346247}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6492130976640365429
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6825935437472346247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b70b7ec741313f0419ceae5e54d5c9fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelLighting
+  sun: {fileID: 0}
+  looks:
+  - sun: {r: 1, g: 1, b: 1, a: 1}
+    intensity: 0.6
+    ambient: {r: 0.2901961, g: 0.33333334, b: 0.40784314, a: 1}
+    fog: {r: 0.2901961, g: 0.33333334, b: 0.40784314, a: 1}
+    fogDensity: 0
+  - sun: {r: 1, g: 0.9137255, b: 0.78431374, a: 1}
+    intensity: 1.1
+    ambient: {r: 0.43137255, g: 0.5254902, b: 0.65882355, a: 1}
+    fog: {r: 0.6039216, g: 0.6627451, b: 0.74509805, a: 1}
+    fogDensity: 0
+  - sun: {r: 1, g: 0.75686276, b: 0.47058824, a: 1}
+    intensity: 0.95
+    ambient: {r: 0.3529412, g: 0.41960785, b: 0.54901963, a: 1}
+    fog: {r: 0.7529412, g: 0.7058824, b: 0.61960787, a: 1}
+    fogDensity: 0.004
+  - sun: {r: 0.2901961, g: 0.3529412, b: 0.47058824, a: 1}
+    intensity: 0.28
+    ambient: {r: 0.13725491, g: 0.17254902, b: 0.26666668, a: 1}
+    fog: {r: 0.05490196, g: 0.07450981, b: 0.10980392, a: 1}
+    fogDensity: 0.01
+  - sun: {r: 0.7490196, g: 0.9019608, b: 1, a: 1}
+    intensity: 0.55
+    ambient: {r: 0.24313726, g: 0.36078432, b: 0.47058824, a: 1}
+    fog: {r: 0.08627451, g: 0.19607843, b: 0.2901961, a: 1}
+    fogDensity: 0.02
+  - sun: {r: 0.78431374, g: 0.8117647, b: 0.8627451, a: 1}
+    intensity: 0.5
+    ambient: {r: 0.33333334, g: 0.3764706, b: 0.43137255, a: 1}
+    fog: {r: 0.22745098, g: 0.2509804, b: 0.28235295, a: 1}
+    fogDensity: 0.03
+--- !u!114 &8374746696910042519
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6825935437472346247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e8b040d08796bb4ba084339d5909d29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelIntro
+  sun: {fileID: 0}
+  fadeSeconds: 1.5
+  door: {fileID: 0}
+  doorAtSeconds: 0.9
